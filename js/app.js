@@ -72,6 +72,35 @@ function generateVirtualExperts() {
             bio: bios[i % bios.length]
         });
     }
+    const extraRegions = [
+        ['광주광역시','광주 동구·남구 및 화순 인근'],['광주광역시','광주 서구·광산구'],['광주광역시','광주 북구·동구 및 담양 인근'],
+        ['전남 서부권','목포·무안·신안'],['전남 서부권','나주·함평·영광'],['전남 서부권','영암·해남·진도·완도'],['전남 서부권','강진·장흥 및 인근 지역'],
+        ['전남 동부권','순천·광양·구례'],['전남 동부권','여수·고흥·보성'],['전남 동부권','곡성·순천 및 인근 지역']
+    ];
+    const profiles = [
+        [['청소년상담사 1급 / 부모교육 강사','아동청소년 정서 표현과 부모·자녀 소통을 주제로 집단 활동을 구성합니다.'],['상담심리사 2급 / 놀이상담 분야','놀이와 감정카드를 활용한 학교 적응 프로그램을 구성합니다.'],['전문상담사 1급 / 가족상담 분야','가족 의사소통과 양육 스트레스 교육에 중점을 둡니다.'],['청소년상담사 2급 / 미술상담 분야','자기 이해와 자아존중감을 주제로 미술 활동을 구성합니다.'],['임상심리사 2급 / 아동청소년 상담','학교 연계 정서 지원과 마음건강 교육에 중점을 둡니다.']],
+        [['전문상담사 1급 / EAP 상담 분야','직무 스트레스와 회복탄력성 교육을 구성합니다.'],['상담심리사 2급 / 조직 코칭 분야','팀 의사소통과 갈등 조율 워크숍을 구성합니다.'],['직업상담사 1급 / 진로 코칭 분야','경력 전환과 진로 탐색을 주제로 강연을 구성합니다.'],['임상심리사 1급 / 직장인 마음건강','번아웃 예방과 자기돌봄 집단 프로그램을 구성합니다.'],['전문 코칭 분야 / 기업교육 강사','목표 설정과 조직 소통 실습 프로그램을 구성합니다.']],
+        [['정신건강임상심리사 1급 / 위기상담 분야','심리적 안정화와 연계 지원을 주제로 교육을 구성합니다.'],['상담심리사 1급 / 트라우마 상담 분야','트라우마에 민감한 상담 환경과 회복 지원을 중심으로 활동합니다.'],['정신건강사회복지사 1급 / 지역사회 지원','지역사회 정신건강 자원과 위기 대응 협력에 중점을 둡니다.'],['청소년상담사 1급 / 학교 위기 지원','학교 위기 지원 및 보호자·교사 협력 교육을 구성합니다.'],['임상심리사 2급 / 심리적 응급지원 분야','스트레스 반응과 초기 심리 지원 교육을 구성합니다.']],
+        [['임상심리사 1급 / 심리평가 분야','심리검사 결과 이해와 상담 목표 설정을 주제로 활동합니다.'],['상담심리사 1급 / TCI 활용 분야','기질과 성격을 활용한 자기 이해 프로그램을 구성합니다.'],['임상심리사 2급 / 심리검사 해석 분야','심리평가와 검사 결과 이해를 돕는 교육을 구성합니다.'],['전문상담사 2급 / MBTI 활용 교육','성격 유형을 활용한 팀 소통 워크숍을 구성합니다.'],['청소년상담사 2급 / 진로검사 분야','청소년 흥미와 진로 탐색 집단 활동을 구성합니다.']],
+        [['상담심리사 1급 / 사례개념화 분야','상담 목표와 개입 과정 구조화 사례 토론을 구성합니다.'],['전문상담사 1급 / 수퍼비전 분야','상담 기록과 사례회의 준비를 중심으로 활동합니다.'],['정신건강임상심리사 1급 / 임상 자문','심리평가와 임상 사례 협력 자문을 구성합니다.'],['상담심리사 1급 / 가족상담 사례자문','가족관계와 상담 윤리 사례 토론을 구성합니다.'],['청소년상담사 1급 / 기관 사례회의','학교 및 청소년 기관 사례회의를 주제로 활동합니다.']]
+    ];
+    const surnames = [...familyNames,'배','백','남','유','노','하','심','진','차','채','민','성','변','엄','천','방','공','탁','구','허'];
+    const endings = [...givenLastNames,'서','율','빈','나','린','윤','솔','결','담','별','찬','혜','정','선','효'];
+    const used = new Set(experts.map(e => e.name));
+    const pool = [...new Set(surnames.flatMap(f => endings.map(l => f+'O'+l)))].filter(n => !used.has(n));
+    let seed = 20261201;
+    for(let i=pool.length-1;i>0;i--){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const k=seed%(i+1); [pool[i],pool[k]]=[pool[k],pool[i]];
+    }
+    const cats=['광주광역시','전남 서부권','전남 동부권'];
+    for(let i=0;i<105;i++){
+        const t=i%5, regionCategory=cats[Math.floor(i/5)%3];
+        const choices=extraRegions.filter(r=>r[0]===regionCategory);
+        const region=choices[(Math.floor(i/15)+t)%choices.length];
+        const [job,bio]=profiles[t][(Math.floor(i/5)+t)%5];
+        experts.push({id:'exp-'+(46+i),name:pool[i],job,topicCategory:topics[t].cat,topicText:topics[t].text,regionCategory,regionText:region[1],bio});
+    }
     return experts;
 }
 
@@ -1050,6 +1079,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('expertGridContainer');
         if (!container) return;
 
+        const privatePreview = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname) || location.protocol === 'file:';
+        if (!privatePreview) ensureBoardNotice('expertSampleNotice', container, '서비스 체험용 프로필 목록입니다. 실제 전문가 자격 및 등록 여부를 보증하지 않습니다.');
         const filtered = filterExperts(initialExperts, appliedExpertFilters);
 
         const summary = document.getElementById('expertSearchSummary');
