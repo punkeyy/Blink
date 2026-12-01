@@ -540,6 +540,8 @@ function escapeBoardText(value) {
 }
 
 function ensureBoardNotice(id, anchor, message) {
+    // Suppress notices in local development only; public visitors retain the disclosure.
+    if (['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname) || location.protocol === 'file:') return;
     if (!anchor || document.getElementById(id)) return;
     const notice = document.createElement('p');
     notice.id = id;
@@ -1079,8 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('expertGridContainer');
         if (!container) return;
 
-        const privatePreview = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname) || location.protocol === 'file:';
-        if (!privatePreview) ensureBoardNotice('expertSampleNotice', container, '서비스 체험용 프로필 목록입니다. 실제 전문가 자격 및 등록 여부를 보증하지 않습니다.');
+        ensureBoardNotice('expertSampleNotice', container, '서비스 체험용 프로필 목록입니다. 실제 전문가 자격 및 등록 여부를 보증하지 않습니다.');
         const filtered = filterExperts(initialExperts, appliedExpertFilters);
 
         const summary = document.getElementById('expertSearchSummary');
