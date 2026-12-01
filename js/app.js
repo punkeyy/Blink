@@ -1148,7 +1148,23 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         document.getElementById('expertDetailModal').classList.add('hidden');
-        showStatusModal('1:1 섭외 대화 안내', '현재 비공개 섭외 문의 전송 기능이 연결되어 있지 않습니다.', false);
+        if (!activeExpertDetail?.id || !currentUser.username) {
+            showStatusModal('문의 안내', '전문가를 다시 선택하거나 로그인 후 이용해주세요.', false);
+            return;
+        }
+        try {
+            const key = 'blink_local_expert_inquiries_v1';
+            const saved = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!Array.isArray(saved)) throw Error('Invalid inquiry storage');
+            const duplicate = saved.some(item => item && item.expertId === activeExpertDetail.id && item.username === currentUser.username);
+            if (!duplicate) {
+                saved.push({expertId: activeExpertDetail.id, username: currentUser.username, createdAt: new Date().toISOString()});
+                localStorage.setItem(key, JSON.stringify(saved));
+            }
+            showStatusModal('문의 접수 완료', duplicate ? '이미 문의가 접수되었습니다.' : '문의가 접수되었습니다.', true);
+        } catch (_) {
+            showStatusModal('문의 접수 실패', '문의 기록을 저장하지 못했습니다. 다시 시도해주세요.', false);
+        }
     });
 
     // Render Request Board
