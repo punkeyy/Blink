@@ -242,13 +242,17 @@ function generatePostsDataset() {
     return posts;
 }
 
+function santaRecruitmentStatus(now = Date.now()) {
+    return now >= Date.parse('2026-12-04T00:00:00+09:00') ? '마감완료' : '모집중';
+}
+
 function seasonalRequests() {
     const santa = {
-        id: 'req-santa-village-2026', category: '축제·행사', title: '산타빌리지 행사',
+        id: 'req-santa-village-2026', category: '축제·행사', title: '산타빌리지 행사 산타 모집',
         org: '산타빌리지', date: '2026.12.01', dateTime: '2026.12.05 (토) 14:00~20:00 / 전남광주특별통합시 동구 동명동 블러디커스터드',
-        target: '행사 방문객', fee: '해당 없음 (행사 안내)', qual: '별도 안내 없음',
-        body: '🎄 SANTA VILLAGE OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올겨울, 산타가 몰래 준비한 산타 마을\n그리고 그 초대장을 받은 특별 게스트,\n바로 당신!\n\n일시: 2026.12.05 (토) 14:00~20:00\n장소: 전남광주특별통합시 동구 동명동 블러디커스터드',
-        isSeasonal: true, status: '행사 안내'
+        target: '산타 역할로 행사에 함께할 참여 희망자', fee: '문의 시 협의', qual: '산타 역할 및 방문객 응대에 관심 있는 분',
+        body: '🎄 SANTA VILLAGE OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올겨울, 산타가 몰래 준비한 산타 마을.\n이번에는 여러분이 산타가 되어 방문객들에게 따뜻한 크리스마스 추억을 선물해주세요!\n\n【모집 공고 상세 내용】\n- 행사명: 산타빌리지 (SANTA VILLAGE)\n- 모집 분야: 산타 역할 참여자\n- 활동 일시: 2026.12.05 (토) 14:00~20:00\n- 장소: 전남광주특별통합시 동구 동명동 블러디커스터드\n- 주요 역할: 산타로서 방문객 환영 및 크리스마스 행사 진행 지원 (세부 역할 협의)\n- 모집 마감: 2026.12.03 (목)까지\n- 신청 방법: 하단 문의하기 버튼을 이용해주세요.\n\n따뜻한 연말을 함께 만들어갈 분들의 많은 관심과 참여를 기다립니다.',
+        isSeasonal: true, status: santaRecruitmentStatus()
     };
     const examples = [
         ['11.28', '마음 특강·강연', '청소년 마음건강·자아존중감 향상 강연 진행 요청', '지역 청소년 지원기관', '청소년의 자기 이해와 긍정적 자기 표현을 돕는 참여형 강연'],
@@ -929,27 +933,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
         container.innerHTML = pageItems.map(item => {
             if (item.isSeasonal) {
-                const ended = Date.now() >= new Date('2026-12-05T20:00:00+09:00').getTime();
+                const ended = santaRecruitmentStatus() === '마감완료';
                 return `
                 <div class="relative overflow-hidden rounded-2xl p-5 border-2 border-green-700 shadow-md hover:shadow-lg transition-all flex flex-col justify-between group cursor-pointer req-item-card" style="background:linear-gradient(135deg,#fffaf0,#f3f8ee)" data-req-id="${item.id}">
                     <div class="absolute top-0 right-0 text-3xl pointer-events-none" aria-hidden="true">🎀</div>
                     <div>
                         <div class="flex items-center justify-between mb-3 pr-5 gap-2">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:#3a8249">[추천/공지]</span>
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-700 text-white">${ended ? '행사 종료' : '행사 안내'}</span>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-700 text-white">${ended ? '마감완료' : '모집중 · 12.03까지'}</span>
                         </div>
                         <h3 class="font-extrabold text-slate-900 text-base mb-2">${item.title}</h3>
                         <div class="relative">
                             <p class="text-sm font-extrabold text-red-700">🎄 SANTA VILLAGE OPEN!</p>
                             <p class="text-sm font-bold text-red-700 mb-2">산타가 보낸 아주 특별한 초대장</p>
-                            <p class="text-xs text-slate-700 leading-relaxed pr-12">올겨울, 산타가 몰래 준비한 산타 마을<br>그리고 그 초대장을 받은 특별 게스트,<br>바로 당신!</p>
+                            <p class="text-xs text-slate-700 leading-relaxed pr-12">올겨울, 산타빌리지에서 함께할 산타를 모집합니다.<br>방문객에게 따뜻한 크리스마스 추억을 선물해주세요!<br>모집 마감: 12.03 (목)</p>
                             <span class="absolute right-0 bottom-0 text-3xl pointer-events-none" aria-hidden="true">🎄🎁</span>
                         </div>
                         <p class="text-xs font-bold text-green-800 mt-3 mb-3">📍 전남광주특별통합시 동구 동명동 블러디커스터드</p>
                     </div>
                     <div class="pt-3 border-t border-green-200 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span class="text-slate-600 font-en">2026.12.05 (토) 14:00~20:00</span>
-                        <span class="text-green-800 font-extrabold group-hover:underline">공지 상세 보기 &rarr;</span>
+                        <span class="text-green-800 font-extrabold group-hover:underline">공고 상세 보기 &rarr;</span>
                     </div>
                 </div>`;
             }
@@ -1005,7 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('reqDetailDateTime').innerText = item.dateTime;
                 document.getElementById('reqDetailTarget').innerText = item.target || "상세 협의";
                 document.getElementById('reqDetailFee').innerText = item.fee || "상의 후 결정";
-                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isSeasonal || item.isExample));
+                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isExample || (item.isSeasonal && santaRecruitmentStatus() === '마감완료')));
                 if (item.isSeasonal) document.getElementById('reqDetailBadge').className = "inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-green-100 text-green-800";
                 document.getElementById('reqDetailQual').innerText = item.qual || "자격 조건 문의";
                 document.getElementById('reqDetailBody').innerText = item.body;
@@ -1023,6 +1027,17 @@ document.addEventListener('DOMContentLoaded', () => {
             loginModal?.classList.remove('hidden');
             return;
         }
+        if (activeReqDetail?.isSeasonal) {
+            if (santaRecruitmentStatus() === '마감완료') {
+                showStatusModal('모집 마감', '산타빌리지 산타 모집이 마감되었습니다.', false);
+                renderRequestBoard();
+                return;
+            }
+            // This static site has no inquiry delivery backend; do not claim a message was sent.
+            showStatusModal('산타빌리지 문의', '현재 담당자에게 문의를 전송하는 기능이 연결되어 있지 않습니다. 문의 접수처가 준비되면 신청하실 수 있습니다.', false);
+            return;
+        }
+        if (activeReqDetail?.isExample) return;
         showStatusModal('섭외 문의 접수', `'${activeReqDetail?.title}' 공고에 대한 담당자 문의 메시지가 전송되었습니다.`, true);
     });
 
