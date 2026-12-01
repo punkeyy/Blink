@@ -261,9 +261,9 @@ function seasonalRequests() {
         ['11.12', '기업 교육·특강', '기업 임직원 스트레스 관리 및 감정조절 특강 진행 요청', '지역 기업 교육 담당부서', '직무 스트레스 이해 및 감정조절 실습'],
         ['11.07', '지역 프로그램·독서치료', '지역 복지관 독서치료 및 마음케어 프로그램 강사 요청', '지역 사회복지기관', '독서 매체를 활용한 정서 표현과 마음 돌봄 활동']
     ].map(([date, category, title, org, body], i) => ({
-        id: 'req-nov-2026-' + (i+1), date: '2026.' + date, category, title, org: org + ' (예시)',
-        dateTime: '미정 (예시)', target: '미정 (예시)', fee: '미정', qual: '관련 분야 전문가 (예시)',
-        body: '※ 실제 모집 공고가 아닌 예시 게시글입니다.\n\n' + body, status: '예시', isExample: true
+        id: 'req-nov-2026-' + (i+1), date: '2026.' + date, category, title, org: org,
+        dateTime: '미정', target: '미정', fee: '미정', qual: '관련 분야 전문가',
+        body, status: '샘플', isExample: true
     }));
     return [santa, ...examples];
 }
@@ -284,7 +284,7 @@ function getStoredRequests() {
     if (stored) {
         try { 
             const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length >= 80) {
+            if (Array.isArray(parsed)) {
                 const merged = mergeSeasonalRequests(parsed);
                 localStorage.setItem('blink_requests_v13', JSON.stringify(merged));
                 return merged;
@@ -404,7 +404,7 @@ function mergeRecentCommunityPosts(items) {
         "11.03",
         "질의응답",
         "상담 관련 독서 스터디 운영 방식 추천",
-        "월 1회 소규모 독서 스터디를 기획하는 예시 상황입니다. 발제와 토론 시간을 어떻게 배분하면 좋을까요?"
+        "월 1회 소규모 독서 스터디를 기획하고 있습니다. 발제와 토론 시간을 어떻게 배분하면 좋을까요?"
     ],
     [
         "11.01",
@@ -424,7 +424,7 @@ function mergeRecentCommunityPosts(items) {
     const sampleDates = ['12.01','11.29','11.28','11.26','11.24','11.24','11.22','11.19','11.18','11.16','11.15','11.13','11.11','11.10','11.08','11.06','11.06','11.03','11.02','10.31'];
     const recent = rows.map(([date, category, title, body], i) => ({
         id: 'post-recent-2026-' + (i + 1), category, title,
-        body: '※ 커뮤니티 예시 게시글입니다.\n\n' + body,
+        body,
         author: sampleAuthors[i] + '**', date: '2026.' + sampleDates[i], isExample: true
     }));
     const ids = new Set(recent.map(post => post.id));
@@ -458,7 +458,29 @@ function getStoredUsers() {
     return defaultUsers;
 }
 
-let currentUser = JSON.parse(localStorage.getItem('blink_current_session') || 'null');
+function readCurrentSession() {
+    try {
+        const user = JSON.parse(localStorage.getItem('blink_current_session') || 'null');
+        return user && typeof user.name === 'string' ? user : null;
+    } catch (_) { return null; }
+}
+
+function escapeBoardText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+}
+
+function ensureBoardNotice(id, anchor, message) {
+    if (!anchor || document.getElementById(id)) return;
+    const notice = document.createElement('p');
+    notice.id = id;
+    notice.className = 'text-xs text-slate-500 leading-relaxed mb-4 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200';
+    notice.textContent = message;
+    anchor.insertAdjacentElement('beforebegin', notice);
+}
+
+let currentUser = readCurrentSession();
 let userList = getStoredUsers();
 let requestList = getStoredRequests();
 let communityPosts = getStoredPosts();
@@ -498,7 +520,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let animatedCountersDone = false;
 
     function navigateToPage(targetPage, opts = {}) {
-        if (!pageViews[targetPage]) targetPage = 'home';
+        if (!Object.prototype.hasOwnProperty.call(pageViews, targetPage)) targetPage = 'home';
 
         Object.keys(pageViews).forEach(p => {
             if (p === targetPage) pageViews[p]?.classList.remove('hidden');
@@ -729,7 +751,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="flex items-center gap-2">
                     <div class="px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-xs font-bold text-brand-700 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                        <span>${currentUser.name} 선생님</span>
+                        <span>${escapeBoardText(currentUser.name)} 선생님</span>
                     </div>
                     <button id="logoutBtn" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium transition-colors">
                         로그아웃
@@ -783,7 +805,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: title,
             body: body,
             author: authorName,
-            date: '2026.10.31'
+            date: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date()).replace(/-/g, '.')
         };
 
         communityPosts.unshift(newPost);
@@ -879,11 +901,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('communityPostList');
         if (!container) return;
 
+        ensureBoardNotice('communitySampleNotice', container.parentElement, '안내: 초기 제공 게시글과 작성자는 서비스 체험용 샘플이며 실제 상담사 게시글이 아닙니다. 회원이 작성한 글은 별도로 유지됩니다.');
         const filtered = communityPosts.filter(post => {
             const matchCat = (commCategoryFilter === 'ALL') || (post.category === commCategoryFilter);
             const matchSearch = !commSearchQuery ||
-                post.title.toLowerCase().includes(commSearchQuery.toLowerCase()) ||
-                post.body.toLowerCase().includes(commSearchQuery.toLowerCase());
+                String(post.title ?? '').toLowerCase().includes(commSearchQuery.toLowerCase()) ||
+                String(post.body ?? '').toLowerCase().includes(commSearchQuery.toLowerCase());
             return matchCat && matchSearch;
         });
 
@@ -902,17 +925,17 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = `<div class="p-12 text-center text-slate-400 text-sm">등록된 게시글이 없습니다.</div>`;
         } else {
             container.innerHTML = pagePosts.map(post => `
-                <div class="p-4 sm:p-5 hover:bg-slate-50 transition-colors flex flex-col md:grid md:grid-cols-12 gap-3 items-start md:items-center cursor-pointer group post-row" data-post-id="${post.id}">
+                <div class="p-4 sm:p-5 hover:bg-slate-50 transition-colors flex flex-col md:grid md:grid-cols-12 gap-3 items-start md:items-center cursor-pointer group post-row" data-post-id="${escapeBoardText(post.id)}">
                     <div class="md:col-span-2 text-center">
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">${post.category}${post.isExample ? " · 예시" : ""}</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">${escapeBoardText(post.category)}</span>
                     </div>
                     <div class="md:col-span-6">
-                        <h4 class="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1">${post.title}</h4>
-                        <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">${post.body}</p>
+                        <h4 class="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1">${escapeBoardText(post.title)}</h4>
+                        <p class="text-xs text-slate-500 line-clamp-1 mt-0.5">${escapeBoardText(post.body)}</p>
                     </div>
                     <div class="md:col-span-2 text-xs text-slate-500 text-center">
-                        <div>${post.author}</div>
-                        <div class="text-[10px] text-slate-400 font-en mt-0.5">${post.date}</div>
+                        <div>${escapeBoardText(post.author)}</div>
+                        <div class="text-[10px] text-slate-400 font-en mt-0.5">${escapeBoardText(post.date)}</div>
                     </div>
                     <div class="md:col-span-2 text-center">
                         <span class="text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full border border-brand-200 transition-colors cursor-pointer trigger-chat-btn">1:1 대화</span>
@@ -939,11 +962,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const p = communityPosts.find(item => item.id === pid);
                 if (p) {
                     activeCommunityPost = p;
-                    document.getElementById('detailPostCategory').innerText = p.category + (p.isExample ? " · 예시" : "");
+                    document.getElementById('detailPostCategory').innerText = p.category;
                     document.getElementById('detailPostCategory').className = "px-2.5 py-0.5 rounded-full font-bold text-xs bg-brand-100 text-brand-800";
                     document.getElementById('detailPostDate').innerText = p.date || '';
                     document.getElementById('detailPostTitle').innerText = p.title;
-                    document.getElementById('detailPostAuthor').innerText = p.isExample ? `${p.author} (예시 작성자)` : `${p.author} 선생님`;
+                    document.getElementById('detailPostAuthor').innerText = `${p.author} 선생님`;
                     document.getElementById('detailPostBody').innerText = p.body;
                     document.getElementById('postDetailModal').classList.remove('hidden');
                 }
@@ -958,13 +981,8 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('loginModal')?.classList.remove('hidden');
             return;
         }
-        if (activeCommunityPost?.isExample) {
-            document.getElementById('postDetailModal')?.classList.add('hidden');
-            showStatusModal('1:1 대화 안내', '예시 게시글의 대화 버튼입니다. 실제 작성자에게 메시지가 전송되지는 않습니다.', false);
-            return;
-        }
         document.getElementById('postDetailModal')?.classList.add('hidden');
-        showStatusModal('1:1 대화 요청 완료', '선생님께 1:1 비공개 대화 요청 알림이 전송되었습니다.', true);
+        showStatusModal('1:1 대화 안내', '현재 비공개 대화 알림 전송 기능이 연결되어 있지 않습니다.', false);
     }
 
     document.getElementById('triggerChatRequestBtn')?.addEventListener('click', handleChatRequest);
@@ -1060,7 +1078,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         document.getElementById('expertDetailModal').classList.add('hidden');
-        showStatusModal('1:1 섭외 대화 신청 완료', `${activeExpertDetail?.name} 선생님께 비공개 섭외 문의가 전송되었습니다.`, true);
+        showStatusModal('1:1 섭외 대화 안내', '현재 비공개 섭외 문의 전송 기능이 연결되어 있지 않습니다.', false);
     });
 
     // Render Request Board
@@ -1068,6 +1086,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('requestPostContainer');
         if (!container) return;
 
+        ensureBoardNotice('requestSampleNotice', container, '안내: 산타빌리지 등 별도로 등록된 실제 공지와 회원 작성 공고 외에 서비스 체험용 샘플 공고가 포함되어 있습니다. 샘플 공고는 실제 모집이 아닙니다.');
         const total = requestList.length;
         const totalPages = Math.ceil(total / reqPageSize) || 1;
         if (reqCurrentPage > totalPages) reqCurrentPage = totalPages;
@@ -1083,14 +1102,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (item.isSeasonal) {
                 const ended = santaRecruitmentStatus() === '마감완료';
                 return `
-                <div class="relative overflow-hidden rounded-2xl p-5 border-2 border-green-700 shadow-md hover:shadow-lg transition-all flex flex-col justify-between group cursor-pointer req-item-card" style="background:linear-gradient(135deg,#fffaf0,#f3f8ee)" data-req-id="${item.id}">
+                <div class="relative overflow-hidden rounded-2xl p-5 border-2 border-green-700 shadow-md hover:shadow-lg transition-all flex flex-col justify-between group cursor-pointer req-item-card" style="background:linear-gradient(135deg,#fffaf0,#f3f8ee)" data-req-id="${escapeBoardText(item.id)}">
                     <div class="absolute top-0 right-0 text-3xl pointer-events-none" aria-hidden="true">🎀</div>
                     <div>
                         <div class="flex items-center justify-between mb-3 pr-5 gap-2">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:#3a8249">[추천/공지]</span>
                             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-700 text-white">${ended ? '마감완료' : '모집중 · 12.03까지'}</span>
                         </div>
-                        <h3 class="font-extrabold text-slate-900 text-base mb-2">${item.title}</h3>
+                        <h3 class="font-extrabold text-slate-900 text-base mb-2">${escapeBoardText(item.title)}</h3>
                         <div class="relative">
                             <p class="text-sm font-extrabold text-red-700">🎄 SANTA VILLAGE OPEN!</p>
                             <p class="text-sm font-bold text-red-700 mb-2">산타가 보낸 아주 특별한 초대장</p>
@@ -1108,31 +1127,31 @@ document.addEventListener('DOMContentLoaded', () => {
             if (item.isFeatured) {
                 const ddayInfo = calculateDDay();
                 return `
-                <div class="bg-gradient-to-br from-lime-50 via-emerald-50/60 to-lime-100/40 rounded-2xl p-5 border-2 border-lime-400 shadow-md hover:shadow-lg transition-all flex flex-col justify-between group cursor-pointer req-item-card relative" data-req-id="${item.id}">
+                <div class="bg-gradient-to-br from-lime-50 via-emerald-50/60 to-lime-100/40 rounded-2xl p-5 border-2 border-lime-400 shadow-md hover:shadow-lg transition-all flex flex-col justify-between group cursor-pointer req-item-card relative" data-req-id="${escapeBoardText(item.id)}">
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-lime-600 text-white">[추천/공지]</span>
                             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white animate-pulse">${ddayInfo.text}</span>
                         </div>
-                        <h3 class="font-extrabold text-slate-900 group-hover:text-lime-700 transition-colors text-base mb-2">${item.title}</h3>
-                        <p class="text-xs font-bold text-lime-800 mb-3">${item.org}</p>
+                        <h3 class="font-extrabold text-slate-900 group-hover:text-lime-700 transition-colors text-base mb-2">${escapeBoardText(item.title)}</h3>
+                        <p class="text-xs font-bold text-lime-800 mb-3">${escapeBoardText(item.org)}</p>
                     </div>
                     <div class="pt-3 border-t border-lime-200 flex items-center justify-between text-xs">
-                        <span class="text-slate-500 font-en">${item.date}</span>
+                        <span class="text-slate-500 font-en">${escapeBoardText(item.date)}</span>
                         <span class="text-lime-700 font-extrabold group-hover:underline">공고 상세 보기 &rarr;</span>
                     </div>
                 </div>
                 `;
             }
             return `
-            <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer req-item-card" data-req-id="${item.id}">
+            <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer req-item-card" data-req-id="${escapeBoardText(item.id)}">
                 <div>
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">[${item.category}${item.isExample ? " · 예시" : ""}]</span>
-                    <h3 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors text-base my-2 line-clamp-2">${item.title}</h3>
-                    <p class="text-xs font-semibold text-brand-700 mb-3">${item.org}</p>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">[${escapeBoardText(item.category)}]</span>
+                    <h3 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors text-base my-2 line-clamp-2">${escapeBoardText(item.title)}</h3>
+                    <p class="text-xs font-semibold text-brand-700 mb-3">${escapeBoardText(item.org)}</p>
                 </div>
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                    <span class="text-slate-400 font-en">${item.date}</span>
+                    <span class="text-slate-400 font-en">${escapeBoardText(item.date)}</span>
                     <span class="text-brand-600 font-bold group-hover:underline">상세 조건 확인 &rarr;</span>
                 </div>
             </div>
@@ -1186,7 +1205,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (activeReqDetail?.isExample) return;
-        showStatusModal('섭외 문의 접수', `'${activeReqDetail?.title}' 공고에 대한 담당자 문의 메시지가 전송되었습니다.`, true);
+        showStatusModal('섭외 문의 안내', '현재 담당자에게 문의를 전송하는 기능이 연결되어 있지 않습니다.', false);
     });
 
     function renderPaginationControls(containerId, totalPages, currentPage, onPageClick) {
