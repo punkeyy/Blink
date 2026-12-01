@@ -242,15 +242,52 @@ function generatePostsDataset() {
     return posts;
 }
 
+function seasonalRequests() {
+    const santa = {
+        id: 'req-santa-village-2026', category: '축제·행사', title: '산타빌리지 행사',
+        org: '산타빌리지', date: '2026.12.01', dateTime: '2026.12.05 (토) 14:00~20:00 / 전남광주특별통합시 동구 동명동 블러디커스터드',
+        target: '행사 방문객', fee: '해당 없음 (행사 안내)', qual: '별도 안내 없음',
+        body: '🎄 SANTA VILLAGE OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올겨울, 산타가 몰래 준비한 산타 마을\n그리고 그 초대장을 받은 특별 게스트,\n바로 당신!\n\n일시: 2026.12.05 (토) 14:00~20:00\n장소: 전남광주특별통합시 동구 동명동 블러디커스터드',
+        isSeasonal: true, status: '행사 안내'
+    };
+    const examples = [
+        ['11.28', '마음 특강·강연', '청소년 마음건강·자아존중감 향상 강연 진행 요청', '지역 청소년 지원기관', '청소년의 자기 이해와 긍정적 자기 표현을 돕는 참여형 강연'],
+        ['11.21', '힐링 워크숍·체험', '청년층 번아웃 예방 힐링 워크숍 전문가 섭외', '지역 청년 지원기관', '스트레스 신호 이해와 일상 회복을 위한 체험형 워크숍'],
+        ['11.18', '소그룹·집단상담', '다문화 가정 부모-자녀 정서 소그룹 집단상담 프로그램 운영 요청', '지역 가족 지원기관', '부모와 자녀의 정서 교감 및 의사소통 활동'],
+        ['11.12', '기업 교육·특강', '기업 임직원 스트레스 관리 및 감정조절 특강 진행 요청', '지역 기업 교육 담당부서', '직무 스트레스 이해 및 감정조절 실습'],
+        ['11.07', '지역 프로그램·독서치료', '지역 복지관 독서치료 및 마음케어 프로그램 강사 요청', '지역 사회복지기관', '독서 매체를 활용한 정서 표현과 마음 돌봄 활동']
+    ].map(([date, category, title, org, body], i) => ({
+        id: 'req-nov-2026-' + (i+1), date: '2026.' + date, category, title, org: org + ' (예시)',
+        dateTime: '미정 (예시)', target: '미정 (예시)', fee: '미정', qual: '관련 분야 전문가 (예시)',
+        body: '※ 실제 모집 공고가 아닌 예시 게시글입니다.\n\n' + body, status: '예시', isExample: true
+    }));
+    return [santa, ...examples];
+}
+
+function mergeSeasonalRequests(items) {
+    const seasonal = seasonalRequests();
+    const ids = new Set(seasonal.map(item => item.id));
+    const existing = items.filter(item => item && !ids.has(item.id)).map(item =>
+        item.id === 'req-featured-book-traveler'
+            ? { ...item, isFeatured: false, status: '모집완료', ddayText: '마감완료' }
+            : item
+    );
+    return [...seasonal, ...existing.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')))];
+}
+
 function getStoredRequests() {
     const stored = localStorage.getItem('blink_requests_v13');
     if (stored) {
         try { 
             const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length >= 80) return parsed;
+            if (Array.isArray(parsed) && parsed.length >= 80) {
+                const merged = mergeSeasonalRequests(parsed);
+                localStorage.setItem('blink_requests_v13', JSON.stringify(merged));
+                return merged;
+            }
         } catch (e) {}
     }
-    const generated = generateRequestsDataset();
+    const generated = mergeSeasonalRequests(generateRequestsDataset());
     localStorage.setItem('blink_requests_v13', JSON.stringify(generated));
     return generated;
 }
@@ -657,10 +694,10 @@ document.addEventListener('DOMContentLoaded', () => {
             qual: qual,
             body: body,
             status: "모집중",
-            date: "2026.10.31"
+            date: new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Seoul"}).format(new Date()).replace(/-/g, ".")
         };
 
-        requestList.unshift(newReq);
+        requestList = mergeSeasonalRequests([newReq, ...requestList]);
         localStorage.setItem('blink_requests_v13', JSON.stringify(requestList));
         writeRequestModal?.classList.add('hidden');
         document.getElementById('createRequestForm').reset();
@@ -891,6 +928,31 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('currentReqRange').innerText = total === 0 ? '0' : `${start + 1} - ${Math.min(start + reqPageSize, total)}`;
 
         container.innerHTML = pageItems.map(item => {
+            if (item.isSeasonal) {
+                const ended = Date.now() >= new Date('2026-12-05T20:00:00+09:00').getTime();
+                return `
+                <div class="relative overflow-hidden rounded-2xl p-5 border-2 border-green-700 shadow-md hover:shadow-lg transition-all flex flex-col justify-between group cursor-pointer req-item-card" style="background:linear-gradient(135deg,#fffaf0,#f3f8ee)" data-req-id="${item.id}">
+                    <div class="absolute top-0 right-0 text-3xl pointer-events-none" aria-hidden="true">🎀</div>
+                    <div>
+                        <div class="flex items-center justify-between mb-3 pr-5 gap-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold text-white" style="background:#3a8249">[추천/공지]</span>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-700 text-white">${ended ? '행사 종료' : '행사 안내'}</span>
+                        </div>
+                        <h3 class="font-extrabold text-slate-900 text-base mb-2">${item.title}</h3>
+                        <div class="relative">
+                            <p class="text-sm font-extrabold text-red-700">🎄 SANTA VILLAGE OPEN!</p>
+                            <p class="text-sm font-bold text-red-700 mb-2">산타가 보낸 아주 특별한 초대장</p>
+                            <p class="text-xs text-slate-700 leading-relaxed pr-12">올겨울, 산타가 몰래 준비한 산타 마을<br>그리고 그 초대장을 받은 특별 게스트,<br>바로 당신!</p>
+                            <span class="absolute right-0 bottom-0 text-3xl pointer-events-none" aria-hidden="true">🎄🎁</span>
+                        </div>
+                        <p class="text-xs font-bold text-green-800 mt-3 mb-3">📍 전남광주특별통합시 동구 동명동 블러디커스터드</p>
+                    </div>
+                    <div class="pt-3 border-t border-green-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-600 font-en">2026.12.05 (토) 14:00~20:00</span>
+                        <span class="text-green-800 font-extrabold group-hover:underline">공지 상세 보기 &rarr;</span>
+                    </div>
+                </div>`;
+            }
             if (item.isFeatured) {
                 const ddayInfo = calculateDDay();
                 return `
@@ -913,7 +975,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
             <div class="bg-white rounded-2xl p-5 border border-stone-200/90 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group cursor-pointer req-item-card" data-req-id="${item.id}">
                 <div>
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">[${item.category}]</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">[${item.category}${item.isExample ? " · 예시" : ""}]</span>
                     <h3 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors text-base my-2 line-clamp-2">${item.title}</h3>
                     <p class="text-xs font-semibold text-brand-700 mb-3">${item.org}</p>
                 </div>
@@ -942,7 +1004,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('reqDetailOrg').innerText = `요청 기관: ${item.org}`;
                 document.getElementById('reqDetailDateTime').innerText = item.dateTime;
                 document.getElementById('reqDetailTarget').innerText = item.target || "상세 협의";
-                document.getElementById('reqDetailFee').innerText = "상의 후 결정";
+                document.getElementById('reqDetailFee').innerText = item.fee || "상의 후 결정";
+                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isSeasonal || item.isExample));
+                if (item.isSeasonal) document.getElementById('reqDetailBadge').className = "inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-green-100 text-green-800";
                 document.getElementById('reqDetailQual').innerText = item.qual || "자격 조건 문의";
                 document.getElementById('reqDetailBody').innerText = item.body;
                 document.getElementById('requestDetailModal').classList.remove('hidden');
