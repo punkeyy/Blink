@@ -75,6 +75,17 @@ function generateVirtualExperts() {
     return experts;
 }
 
+function filterExperts(experts, filters) {
+    const normalize = value => String(value ?? '').toLowerCase().replace(/\s+/g, '');
+    const keyword = normalize(filters.keyword);
+    return experts.filter(exp => {
+        const matchTopic = filters.topic === 'ALL' || exp.topicCategory === filters.topic;
+        const matchRegion = filters.region === 'ALL' || exp.regionCategory === filters.region;
+        const matchSearch = !keyword || [exp.name, exp.job, exp.topicText, exp.topicCategory, exp.regionText, exp.bio].some(value => normalize(value).includes(keyword));
+        return matchTopic && matchRegion && matchSearch;
+    });
+}
+
 function calculateDDay() {
     const now = new Date();
     const deadline = new Date("2026-11-04T23:59:59");
@@ -528,6 +539,7 @@ const reqPageSize = 9;
 
 let expCurrentPage = 1;
 const expPageSize = 9;
+let appliedExpertFilters = { topic: "ALL", region: "ALL", keyword: "" };
 
 let activeReqDetail = null;
 let activeExpertDetail = null;
@@ -1021,21 +1033,27 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('closePostDetailModal')?.addEventListener('click', () => document.getElementById('postDetailModal').classList.add('hidden'));
     document.getElementById('closePostDetailBtn')?.addEventListener('click', () => document.getElementById('postDetailModal').classList.add('hidden'));
 
+    // Apply only submitted filters; pagination uses the same search.
+    document.getElementById('expertSearchForm')?.addEventListener('submit', event => {
+        event.preventDefault();
+        appliedExpertFilters = {
+            topic: document.getElementById('expertTopicFilter')?.value || 'ALL',
+            region: document.getElementById('expertRegionFilter')?.value || 'ALL',
+            keyword: (document.getElementById('expertSearchInput')?.value || '').trim()
+        };
+        expCurrentPage = 1;
+        renderExpertGrid();
+    });
+
     // Render Experts Directory
     function renderExpertGrid() {
         const container = document.getElementById('expertGridContainer');
         if (!container) return;
 
-        const topicVal = document.getElementById('expertTopicFilter')?.value || 'ALL';
-        const regionVal = document.getElementById('expertRegionFilter')?.value || 'ALL';
-        const searchVal = (document.getElementById('expertSearchInput')?.value || '').trim().toLowerCase();
+        const filtered = filterExperts(initialExperts, appliedExpertFilters);
 
-        const filtered = initialExperts.filter(exp => {
-            const matchTopic = (topicVal === 'ALL') || exp.topicCategory === topicVal;
-            const matchRegion = (regionVal === 'ALL') || exp.regionCategory === regionVal;
-            const matchSearch = !searchVal || exp.name.toLowerCase().includes(searchVal) || exp.topicText.toLowerCase().includes(searchVal);
-            return matchTopic && matchRegion && matchSearch;
-        });
+        const summary = document.getElementById('expertSearchSummary');
+        if (summary) summary.textContent = '검색 결과: ' + filtered.length.toLocaleString() + '명';
 
         const total = filtered.length;
         const totalPages = Math.ceil(total / expPageSize) || 1;
