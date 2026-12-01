@@ -1245,7 +1245,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('reqDetailDateTime').innerText = item.dateTime;
                 document.getElementById('reqDetailTarget').innerText = item.target || "상세 협의";
                 document.getElementById('reqDetailFee').innerText = '문의 시 협의';
-                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isExample || (item.isSeasonal && santaRecruitmentStatus() === '마감완료')));
+                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isSeasonal && santaRecruitmentStatus() === '마감완료'));
                 if (item.isSeasonal) document.getElementById('reqDetailBadge').className = "inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-green-100 text-green-800";
                 document.getElementById('reqDetailQual').innerText = item.qual || "자격 조건 문의";
                 document.getElementById('reqDetailBody').innerText = item.body;
@@ -1259,22 +1259,32 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('applyForReqBtn')?.addEventListener('click', () => {
         document.getElementById('requestDetailModal').classList.add('hidden');
         if (!currentUser) {
-            showStatusModal('로그인 필요', '강연 및 섭외 요청 문의하기는 로그인 후 이용하실 수 있습니다.', false);
+            showStatusModal('로그인 필요', '강연 및 섭외 요청 문의는 로그인 후 이용하실 수 있습니다.', false);
             loginModal?.classList.remove('hidden');
             return;
         }
-        if (activeReqDetail?.isSeasonal) {
-            if (santaRecruitmentStatus() === '마감완료') {
-                showStatusModal('모집 마감', '산타빌리지 산타 모집이 마감되었습니다.', false);
-                renderRequestBoard();
-                return;
-            }
-            // This static site has no inquiry delivery backend; do not claim a message was sent.
-            showStatusModal('산타빌리지 문의', '현재 담당자에게 문의를 전송하는 기능이 연결되어 있지 않습니다. 문의 접수처가 준비되면 신청하실 수 있습니다.', false);
+        if (!activeReqDetail?.id) {
+            showStatusModal('문의 안내', '공고를 다시 선택해주세요.', false);
             return;
         }
-        if (activeReqDetail?.isExample) return;
-        showStatusModal('섭외 문의 안내', '현재 담당자에게 문의를 전송하는 기능이 연결되어 있지 않습니다.', false);
+        if (activeReqDetail.isSeasonal && santaRecruitmentStatus() === '마감완료') {
+            showStatusModal('모집 마감', '산타빌리지 산타 모집이 마감되었습니다.', false);
+            renderRequestBoard();
+            return;
+        }
+        try {
+            const key = 'blink_local_inquiries_v1';
+            const saved = JSON.parse(localStorage.getItem(key) || '[]');
+            if (!Array.isArray(saved)) throw Error('Invalid inquiry storage');
+            const duplicate = saved.some(item => item && item.requestId === activeReqDetail.id && item.username === currentUser.username);
+            if (!duplicate) {
+                saved.push({requestId: activeReqDetail.id, username: currentUser.username, createdAt: new Date().toISOString()});
+                localStorage.setItem(key, JSON.stringify(saved));
+            }
+            showStatusModal('문의 접수 완료', duplicate ? '이미 문의가 접수되었습니다. 이 브라우저에 저장된 문의이며 담당자에게 전송되지는 않습니다.' : '문의가 접수되었습니다. 이 브라우저에 저장되었으며 담당자에게 전송되지는 않습니다.', true);
+        } catch (_) {
+            showStatusModal('문의 접수 실패', '문의 기록을 저장하지 못했습니다. 다시 시도해주세요.', false);
+        }
     });
 
     function renderPaginationControls(containerId, totalPages, currentPage, onPageClick) {
