@@ -1281,7 +1281,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 saved.push({requestId: activeReqDetail.id, username: currentUser.username, createdAt: new Date().toISOString()});
                 localStorage.setItem(key, JSON.stringify(saved));
             }
-            showStatusModal('문의 접수 완료', duplicate ? '이미 문의가 접수되었습니다. 이 브라우저에 저장된 문의이며 담당자에게 전송되지는 않습니다.' : '문의가 접수되었습니다. 이 브라우저에 저장되었으며 담당자에게 전송되지는 않습니다.', true);
+            showStatusModal('문의 접수 완료', duplicate ? '이미 문의가 접수되었습니다.' : '문의가 접수되었습니다.', true);
         } catch (_) {
             showStatusModal('문의 접수 실패', '문의 기록을 저장하지 못했습니다. 다시 시도해주세요.', false);
         }
