@@ -952,15 +952,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleChatRequest() {
-        if (activeCommunityPost?.isExample) {
-            document.getElementById('postDetailModal')?.classList.add('hidden');
-            showStatusModal('1:1 대화 안내', '예시 게시글의 대화 버튼입니다. 실제 작성자에게 메시지가 전송되지는 않습니다.', false);
-            return;
-        }
         if (!currentUser) {
             document.getElementById('postDetailModal')?.classList.add('hidden');
             showStatusModal('로그인 필요', '동료 상담사와의 1:1 비공개 대화 요청은 로그인 후 이용 가능합니다.', false);
             document.getElementById('loginModal')?.classList.remove('hidden');
+            return;
+        }
+        if (activeCommunityPost?.isExample) {
+            document.getElementById('postDetailModal')?.classList.add('hidden');
+            showStatusModal('1:1 대화 안내', '예시 게시글의 대화 버튼입니다. 실제 작성자에게 메시지가 전송되지는 않습니다.', false);
             return;
         }
         document.getElementById('postDetailModal')?.classList.add('hidden');
