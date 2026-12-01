@@ -539,16 +539,6 @@ function escapeBoardText(value) {
     })[ch]);
 }
 
-function ensureBoardNotice(id, anchor, message) {
-    // Suppress notices in local development only; public visitors retain the disclosure.
-    if (['localhost', '127.0.0.1', '::1', '[::1]'].includes(location.hostname) || location.protocol === 'file:') return;
-    if (!anchor || document.getElementById(id)) return;
-    const notice = document.createElement('p');
-    notice.id = id;
-    notice.className = 'text-xs text-slate-500 leading-relaxed mb-4 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200';
-    notice.textContent = message;
-    anchor.insertAdjacentElement('beforebegin', notice);
-}
 
 let userList = getStoredUsers();
 let currentUser = readCurrentSession();
@@ -976,7 +966,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('communityPostList');
         if (!container) return;
 
-        ensureBoardNotice('communitySampleNotice', container.parentElement, '안내: 초기 제공 게시글과 작성자는 서비스 체험용 샘플이며 실제 상담사 게시글이 아닙니다. 회원이 작성한 글은 별도로 유지됩니다.');
         const filtered = communityPosts.filter(post => {
             const matchCat = (commCategoryFilter === 'ALL') || (post.category === commCategoryFilter);
             const matchSearch = !commSearchQuery ||
@@ -1081,7 +1070,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('expertGridContainer');
         if (!container) return;
 
-        ensureBoardNotice('expertSampleNotice', container, '서비스 체험용 프로필 목록입니다. 실제 전문가 자격 및 등록 여부를 보증하지 않습니다.');
         const filtered = filterExperts(initialExperts, appliedExpertFilters);
 
         const summary = document.getElementById('expertSearchSummary');
@@ -1168,7 +1156,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('requestPostContainer');
         if (!container) return;
 
-        ensureBoardNotice('requestSampleNotice', container, '안내: 산타빌리지 등 별도로 등록된 실제 공지와 회원 작성 공고 외에 서비스 체험용 샘플 공고가 포함되어 있습니다. 샘플 공고는 실제 모집이 아닙니다.');
         const total = requestList.length;
         const totalPages = Math.ceil(total / reqPageSize) || 1;
         if (reqCurrentPage > totalPages) reqCurrentPage = totalPages;
