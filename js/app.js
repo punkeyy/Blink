@@ -419,10 +419,13 @@ function mergeRecentCommunityPosts(items) {
         "추워지는 계절에 내담자가 편안하게 머물 수 있도록 상담실 조명과 온도, 대기 공간을 점검하는 팁이 궁금합니다."
     ]
 ];
+    // Fixed varied sample dates and masked names keep the list stable across reloads.
+    const sampleAuthors = ['김','정','이','박','최','한','윤','강','서','조','임','오','송','유','장','신','권','배','문','홍'];
+    const sampleDates = ['12.01','11.29','11.28','11.26','11.24','11.24','11.22','11.19','11.18','11.16','11.15','11.13','11.11','11.10','11.08','11.06','11.06','11.03','11.02','10.31'];
     const recent = rows.map(([date, category, title, body], i) => ({
         id: 'post-recent-2026-' + (i + 1), category, title,
         body: '※ 커뮤니티 예시 게시글입니다.\n\n' + body,
-        author: '예시', date: '2026.' + date, isExample: true
+        author: sampleAuthors[i] + '**', date: '2026.' + sampleDates[i], isExample: true
     }));
     const ids = new Set(recent.map(post => post.id));
     return [...recent, ...items.filter(post => post && !ids.has(post.id))]
@@ -871,6 +874,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Render Community Board
+    let activeCommunityPost = null;
     function renderCommunityBoard() {
         const container = document.getElementById('communityPostList');
         if (!container) return;
@@ -911,7 +915,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="text-[10px] text-slate-400 font-en mt-0.5">${post.date}</div>
                     </div>
                     <div class="md:col-span-2 text-center">
-                        ${post.isExample ? '<span class="text-xs text-slate-400">예시</span>' : '<span class="text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full border border-brand-200 transition-colors cursor-pointer trigger-chat-btn">1:1 대화</span>'}
+                        <span class="text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full border border-brand-200 transition-colors cursor-pointer trigger-chat-btn">1:1 대화</span>
                     </div>
                 </div>
             `).join('');
@@ -926,6 +930,7 @@ document.addEventListener('DOMContentLoaded', () => {
             row.addEventListener('click', (e) => {
                 if (e.target.closest('.trigger-chat-btn')) {
                     e.stopPropagation();
+                    activeCommunityPost = communityPosts.find(item => item.id === row.getAttribute('data-post-id')) || null;
                     handleChatRequest();
                     return;
                 }
@@ -933,11 +938,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pid = row.getAttribute('data-post-id');
                 const p = communityPosts.find(item => item.id === pid);
                 if (p) {
+                    activeCommunityPost = p;
                     document.getElementById('detailPostCategory').innerText = p.category + (p.isExample ? " · 예시" : "");
                     document.getElementById('detailPostCategory').className = "px-2.5 py-0.5 rounded-full font-bold text-xs bg-brand-100 text-brand-800";
                     document.getElementById('detailPostDate').innerText = p.date || '';
                     document.getElementById('detailPostTitle').innerText = p.title;
-                    document.getElementById('detailPostAuthor').innerText = p.isExample ? "예시 게시글" : `${p.author} 선생님`;
+                    document.getElementById('detailPostAuthor').innerText = p.isExample ? `${p.author} (예시 작성자)` : `${p.author} 선생님`;
                     document.getElementById('detailPostBody').innerText = p.body;
                     document.getElementById('postDetailModal').classList.remove('hidden');
                 }
@@ -946,6 +952,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleChatRequest() {
+        if (activeCommunityPost?.isExample) {
+            document.getElementById('postDetailModal')?.classList.add('hidden');
+            showStatusModal('1:1 대화 안내', '예시 게시글의 대화 버튼입니다. 실제 작성자에게 메시지가 전송되지는 않습니다.', false);
+            return;
+        }
         if (!currentUser) {
             document.getElementById('postDetailModal')?.classList.add('hidden');
             showStatusModal('로그인 필요', '동료 상담사와의 1:1 비공개 대화 요청은 로그인 후 이용 가능합니다.', false);
