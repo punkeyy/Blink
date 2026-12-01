@@ -296,15 +296,152 @@ function getStoredRequests() {
     return generated;
 }
 
+function mergeRecentCommunityPosts(items) {
+    const rows = [
+    [
+        "12.01",
+        "현장고민",
+        "연말 상담 종결을 앞두고 내담자와 한 해를 돌아보는 방법",
+        "연말 종결 회기에서 변화와 남은 과제를 함께 정리할 때 활용하기 좋은 질문이나 활동이 있을까요?"
+    ],
+    [
+        "11.30",
+        "질의응답",
+        "겨울방학 청소년 집단상담 프로그램 구성 팁이 궁금합니다",
+        "자기 이해와 또래 관계를 주제로 4회기 프로그램을 구상 중입니다. 회기별 활동 구성에 관한 의견을 나누고 싶습니다."
+    ],
+    [
+        "11.28",
+        "현장고민",
+        "상담 일정 변경이 반복될 때 상담 관계를 유지하는 방법",
+        "일정 변경에 관한 약속을 다시 안내하면서도 관계가 경직되지 않도록 대화를 시작하는 방법이 궁금합니다."
+    ],
+    [
+        "11.26",
+        "질의응답",
+        "독서치료 활동 후 감정 나눔 질문 추천 부탁드립니다",
+        "짧은 그림책을 활용한 성인 집단 활동에서 참여자의 자발적인 감정 표현을 돕는 질문을 고민하고 있습니다."
+    ],
+    [
+        "11.25",
+        "현장고민",
+        "부모 상담에서 자녀의 비밀보장 범위를 설명하는 방법",
+        "부모의 궁금증을 존중하면서 자녀의 사생활과 상담 관계를 보호하는 안내 문구를 고민하고 있습니다."
+    ],
+    [
+        "11.23",
+        "질의응답",
+        "초심 상담사를 위한 사례회의 준비 체크리스트",
+        "사례회의에서 핵심 내용을 간결하게 전달하기 위한 익명화된 발표 구성과 준비 항목을 공유해주실 수 있을까요?"
+    ],
+    [
+        "11.21",
+        "현장고민",
+        "직장인 내담자의 연말 업무 스트레스 주제 다루기",
+        "업무 부담과 휴식 사이의 균형을 탐색하는 상담에서 어떤 질문으로 대화를 시작하면 좋을지 의견을 듣고 싶습니다."
+    ],
+    [
+        "11.20",
+        "질의응답",
+        "감정카드를 활용한 청소년 라포 형성 활동",
+        "말로 감정을 표현하기 어려워하는 청소년을 위한 부담 없는 감정카드 활동을 찾고 있습니다."
+    ],
+    [
+        "11.18",
+        "현장고민",
+        "상담자 자신의 감정 소진을 알아차리는 기준",
+        "상담 일정이 몰리는 시기에 스스로의 컨디션을 점검하는 습관이나 동료와의 소진 예방 활동을 나누고 싶습니다."
+    ],
+    [
+        "11.17",
+        "질의응답",
+        "지역 기관 출강 전 사전 협의 항목 정리",
+        "강연 대상과 목표, 공간 및 준비물, 일정 등을 사전에 조율할 때 빠뜨리기 쉬운 항목이 궁금합니다."
+    ],
+    [
+        "11.15",
+        "현장고민",
+        "집단상담에서 참여자의 발언 기회 균형 맞추기",
+        "발언이 많은 참여자와 조용한 참여자 모두가 존중받는 집단 분위기를 만드는 진행 방식에 대해 고민하고 있습니다."
+    ],
+    [
+        "11.14",
+        "질의응답",
+        "비대면 상담 첫 회기 환경 점검 체크리스트",
+        "접속 환경과 개인정보 보호, 연결이 끊겼을 때의 약속 등을 첫 회기에 안내하는 방법이 궁금합니다."
+    ],
+    [
+        "11.12",
+        "현장고민",
+        "내담자가 상담 목표를 정하기 어려워할 때",
+        "처음부터 구체적인 목표를 요구하기보다 현재의 어려움과 바라는 변화를 함께 탐색하는 질문을 고민하고 있습니다."
+    ],
+    [
+        "11.11",
+        "질의응답",
+        "미술 매체를 활용한 성인 자기돌봄 워크숍 아이디어",
+        "미술 경험이 없는 참여자도 부담 없이 함께할 수 있는 표현 활동과 마무리 나눔 방법을 찾고 있습니다."
+    ],
+    [
+        "11.09",
+        "현장고민",
+        "상담 기록 작성 시간을 줄이면서 핵심 남기기",
+        "내담자의 개인정보를 보호하고 필요한 내용을 빠짐없이 기록하기 위한 업무 루틴을 공유하고 싶습니다."
+    ],
+    [
+        "11.07",
+        "질의응답",
+        "학교 연계 상담에서 교사와 소통하는 사전 안내 방법",
+        "상담 목적과 정보 공유 범위를 학교 담당자와 미리 협의할 때 유용한 안내 항목이 궁금합니다."
+    ],
+    [
+        "11.05",
+        "현장고민",
+        "가족상담에서 서로 다른 기대를 조율하는 과정",
+        "가족 구성원마다 원하는 변화가 다를 때 각자의 관점을 충분히 듣고 공동 목표를 탐색하는 방법을 고민하고 있습니다."
+    ],
+    [
+        "11.03",
+        "질의응답",
+        "상담 관련 독서 스터디 운영 방식 추천",
+        "월 1회 소규모 독서 스터디를 기획하는 예시 상황입니다. 발제와 토론 시간을 어떻게 배분하면 좋을까요?"
+    ],
+    [
+        "11.01",
+        "현장고민",
+        "초기 상담에서 침묵을 충분히 기다리는 연습",
+        "침묵을 곧바로 질문으로 채우지 않고 내담자의 속도를 존중하는 상담자의 태도에 대해 이야기를 나누고 싶습니다."
+    ],
+    [
+        "10.31",
+        "질의응답",
+        "상담실 겨울철 환경과 편안한 대기 공간 구성",
+        "추워지는 계절에 내담자가 편안하게 머물 수 있도록 상담실 조명과 온도, 대기 공간을 점검하는 팁이 궁금합니다."
+    ]
+];
+    const recent = rows.map(([date, category, title, body], i) => ({
+        id: 'post-recent-2026-' + (i + 1), category, title,
+        body: '※ 커뮤니티 예시 게시글입니다.\n\n' + body,
+        author: '예시', date: '2026.' + date, isExample: true
+    }));
+    const ids = new Set(recent.map(post => post.id));
+    return [...recent, ...items.filter(post => post && !ids.has(post.id))]
+        .sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
+}
+
 function getStoredPosts() {
     const stored = localStorage.getItem('blink_posts_v12');
     if (stored) {
         try { 
             const parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length >= 90) return parsed;
+            if (Array.isArray(parsed)) {
+                const merged = mergeRecentCommunityPosts(parsed);
+                localStorage.setItem('blink_posts_v12', JSON.stringify(merged));
+                return merged;
+            }
         } catch (e) {}
     }
-    const generated = generatePostsDataset();
+    const generated = mergeRecentCommunityPosts(generatePostsDataset());
     localStorage.setItem('blink_posts_v12', JSON.stringify(generated));
     return generated;
 }
@@ -763,7 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = pagePosts.map(post => `
                 <div class="p-4 sm:p-5 hover:bg-slate-50 transition-colors flex flex-col md:grid md:grid-cols-12 gap-3 items-start md:items-center cursor-pointer group post-row" data-post-id="${post.id}">
                     <div class="md:col-span-2 text-center">
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">${post.category}</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">${post.category}${post.isExample ? " · 예시" : ""}</span>
                     </div>
                     <div class="md:col-span-6">
                         <h4 class="text-sm font-bold text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1">${post.title}</h4>
@@ -774,7 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="text-[10px] text-slate-400 font-en mt-0.5">${post.date}</div>
                     </div>
                     <div class="md:col-span-2 text-center">
-                        <span class="text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full border border-brand-200 transition-colors cursor-pointer trigger-chat-btn">1:1 대화</span>
+                        ${post.isExample ? '<span class="text-xs text-slate-400">예시</span>' : '<span class="text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 px-3 py-1 rounded-full border border-brand-200 transition-colors cursor-pointer trigger-chat-btn">1:1 대화</span>'}
                     </div>
                 </div>
             `).join('');
@@ -796,11 +933,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pid = row.getAttribute('data-post-id');
                 const p = communityPosts.find(item => item.id === pid);
                 if (p) {
-                    document.getElementById('detailPostCategory').innerText = p.category;
+                    document.getElementById('detailPostCategory').innerText = p.category + (p.isExample ? " · 예시" : "");
                     document.getElementById('detailPostCategory').className = "px-2.5 py-0.5 rounded-full font-bold text-xs bg-brand-100 text-brand-800";
                     document.getElementById('detailPostDate').innerText = p.date || '';
                     document.getElementById('detailPostTitle').innerText = p.title;
-                    document.getElementById('detailPostAuthor').innerText = `${p.author} 선생님`;
+                    document.getElementById('detailPostAuthor').innerText = p.isExample ? "예시 게시글" : `${p.author} 선생님`;
                     document.getElementById('detailPostBody').innerText = p.body;
                     document.getElementById('postDetailModal').classList.remove('hidden');
                 }
