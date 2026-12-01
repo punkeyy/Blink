@@ -254,6 +254,33 @@ function seasonalRequests() {
         body: '🎄 SANTA VILLAGE OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올겨울, 산타가 몰래 준비한 산타 마을.\n이번에는 여러분이 산타가 되어 방문객들에게 따뜻한 크리스마스 추억을 선물해주세요!\n\n【모집 공고 상세 내용】\n- 행사명: 산타빌리지 (SANTA VILLAGE)\n- 모집 분야: 산타 역할 참여자\n- 활동 일시: 2026.12.05 (토) 14:00~20:00\n- 장소: 전남광주특별통합시 동구 동명동 블러디커스터드\n- 주요 역할: 산타로서 방문객 환영 및 크리스마스 행사 진행 지원 (세부 역할 협의)\n- 모집 마감: 2026.12.03 (목)까지\n- 신청 방법: 하단 문의하기 버튼을 이용해주세요.\n\n따뜻한 연말을 함께 만들어갈 분들의 많은 관심과 참여를 기다립니다.',
         isSeasonal: true, status: santaRecruitmentStatus()
     };
+    const sampleDetails = [
+    [
+        "2026.12.12 (토) 14:00~16:00 / 광주 지역 청소년 교육공간",
+        "중·고등학생 25~35명",
+        "청소년상담사 / 상담심리사 / 청소년 대상 강연 경험자"
+    ],
+    [
+        "2026.12.05 (토) 10:00~13:00 / 전남 지역 청년활동공간",
+        "지역 청년 및 취업준비생 15~20명",
+        "심리상담사 / 전문 코치 / 스트레스 관리 워크숍 경험자"
+    ],
+    [
+        "2026.11.28 (토) 13:00~15:30 / 광주 지역 가족지원 프로그램실",
+        "다문화 가정 부모·자녀 8~10가정 (16~20명)",
+        "가족상담 전문가 / 집단상담 경험자 / 청소년상담사"
+    ],
+    [
+        "2026.11.26 (목) 15:00~17:00 / 광주 지역 기업 교육공간",
+        "기업 임직원 30~40명",
+        "상담심리사 / EAP 상담 전문가 / 기업교육 강연 경험자"
+    ],
+    [
+        "2026.11.20 (금) 14:00~16:00 / 전남 지역 복지 프로그램실",
+        "지역 복지관 이용 성인 12~18명",
+        "독서치료 전문가 / 매체치료 전문가 / 심리상담사"
+    ]
+];
     const examples = [
         ['11.28', '마음 특강·강연', '청소년 마음건강·자아존중감 향상 강연 진행 요청', '지역 청소년 지원기관', '청소년의 자기 이해와 긍정적 자기 표현을 돕는 참여형 강연'],
         ['11.21', '힐링 워크숍·체험', '청년층 번아웃 예방 힐링 워크숍 전문가 섭외', '지역 청년 지원기관', '스트레스 신호 이해와 일상 회복을 위한 체험형 워크숍'],
@@ -262,7 +289,7 @@ function seasonalRequests() {
         ['11.07', '지역 프로그램·독서치료', '지역 복지관 독서치료 및 마음케어 프로그램 강사 요청', '지역 사회복지기관', '독서 매체를 활용한 정서 표현과 마음 돌봄 활동']
     ].map(([date, category, title, org, body], i) => ({
         id: 'req-nov-2026-' + (i+1), date: '2026.' + date, category, title, org: org,
-        dateTime: '미정', target: '미정', fee: '미정', qual: '관련 분야 전문가',
+        dateTime: sampleDetails[i][0], target: sampleDetails[i][1], fee: '문의 시 협의', qual: sampleDetails[i][2],
         body, status: '샘플', isExample: true
     }));
     return [santa, ...examples];
@@ -271,11 +298,12 @@ function seasonalRequests() {
 function mergeSeasonalRequests(items) {
     const seasonal = seasonalRequests();
     const ids = new Set(seasonal.map(item => item.id));
-    const existing = items.filter(item => item && !ids.has(item.id)).map(item =>
-        item.id === 'req-featured-book-traveler'
-            ? { ...item, isFeatured: false, status: '모집완료', ddayText: '마감완료' }
-            : item
-    );
+    const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
+        const updated = { ...item, fee: '문의 시 협의' };
+        return item.id === 'req-featured-book-traveler'
+            ? { ...updated, isFeatured: false, status: '모집완료', ddayText: '마감완료' }
+            : updated;
+    });
     return [...seasonal, ...existing.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')))];
 }
 
@@ -480,8 +508,12 @@ function ensureBoardNotice(id, anchor, message) {
     anchor.insertAdjacentElement('beforebegin', notice);
 }
 
-let currentUser = readCurrentSession();
 let userList = getStoredUsers();
+let currentUser = readCurrentSession();
+// Ignore stale sessions whose account is no longer approved in the local member list.
+if (currentUser) {
+    currentUser = Array.isArray(userList) ? userList.find(user => user && user.username === currentUser.username && user.status === 'APPROVED') || null : null;
+}
 let requestList = getStoredRequests();
 let communityPosts = getStoredPosts();
 let initialExperts = generateVirtualExperts();
@@ -845,7 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const org = document.getElementById('writeReqOrg').value.trim();
         const dateTime = document.getElementById('writeReqDateTime').value.trim();
         const target = document.getElementById('writeReqTarget').value.trim();
-        const fee = document.getElementById('writeReqFee').value;
+        const fee = '문의 시 협의';
         const qual = document.getElementById('writeReqQual').value.trim();
         const body = document.getElementById('writeReqBody').value.trim();
 
@@ -982,7 +1014,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         document.getElementById('postDetailModal')?.classList.add('hidden');
-        showStatusModal('1:1 대화 안내', '현재 비공개 대화 알림 전송 기능이 연결되어 있지 않습니다.', false);
+        showStatusModal('1:1 비공개 대화 안내', '1:1 비공개 채팅 요청은 상담사 회원만 이용할 수 있습니다. 채팅 연결 기능은 현재 준비 중입니다.', false);
     }
 
     document.getElementById('triggerChatRequestBtn')?.addEventListener('click', handleChatRequest);
@@ -1175,7 +1207,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('reqDetailOrg').innerText = `요청 기관: ${item.org}`;
                 document.getElementById('reqDetailDateTime').innerText = item.dateTime;
                 document.getElementById('reqDetailTarget').innerText = item.target || "상세 협의";
-                document.getElementById('reqDetailFee').innerText = item.fee || "상의 후 결정";
+                document.getElementById('reqDetailFee').innerText = '문의 시 협의';
                 document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isExample || (item.isSeasonal && santaRecruitmentStatus() === '마감완료')));
                 if (item.isSeasonal) document.getElementById('reqDetailBadge').className = "inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-green-100 text-green-800";
                 document.getElementById('reqDetailQual').innerText = item.qual || "자격 조건 문의";
