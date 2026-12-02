@@ -101,6 +101,18 @@ function generateVirtualExperts() {
         const [job,bio]=profiles[t][(Math.floor(i/5)+t)%5];
         experts.push({id:'exp-'+(46+i),name:pool[i],job,topicCategory:topics[t].cat,topicText:topics[t].text,regionCategory,regionText:region[1],bio});
     }
+    // User-supplied counselor profile; last card of the first unfiltered page.
+    experts.splice(8, 0, {
+        id: 'exp-member-kim-osu-20261202',
+        name: '김O수',
+        job: '전문 심리상담사 1급',
+        topicCategory: '심리검사해설',
+        topicText: 'TCI / MBTI 심리검사 집단해설',
+        regionCategory: '광주광역시',
+        regionCategories: ['광주광역시', '서울'],
+        regionText: '광주광역시 전체 (서구·남구·북구·광산구·동구), 서울',
+        bio: ''
+    });
     return experts;
 }
 
@@ -109,7 +121,7 @@ function filterExperts(experts, filters) {
     const keyword = normalize(filters.keyword);
     return experts.filter(exp => {
         const matchTopic = filters.topic === 'ALL' || exp.topicCategory === filters.topic;
-        const matchRegion = filters.region === 'ALL' || exp.regionCategory === filters.region;
+        const matchRegion = filters.region === 'ALL' || exp.regionCategory === filters.region || (exp.regionCategories || []).includes(filters.region);
         const matchSearch = !keyword || [exp.name, exp.job, exp.topicText, exp.topicCategory, exp.regionText, exp.bio].some(value => normalize(value).includes(keyword));
         return matchTopic && matchRegion && matchSearch;
     });
