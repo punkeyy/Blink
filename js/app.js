@@ -415,6 +415,36 @@ function mergeSeasonalRequests(items) {
         dateTime, target, qual, body, fee: '문의 시 협의', isExample: true, status: '샘플'
     }));
     const seasonal = [...seasonalRequests(), ...decemberRequests];
+    seasonal.push(...[
+    {
+        "id": "req-demo-20261216-01",
+        "date": "2026.12.16",
+        "category": "마음 특강·강연",
+        "title": "신년 중장년 마음건강과 생활 리듬 회복 특강",
+        "org": "가상 평생교육 프로그램",
+        "dateTime": "2027.01.20 (수) 14:00~16:00 / 광주 지역 교육공간",
+        "target": "중장년 성인 20~25명",
+        "qual": "심리상담사 / 성인 교육 경험자",
+        "body": "겨울철 생활 리듬과 사회적 연결, 자기돌봄 계획을 다루는 가상 프로그램입니다.",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    },
+    {
+        "id": "req-demo-20261216-02",
+        "date": "2026.12.16",
+        "category": "소그룹·집단상담",
+        "title": "겨울방학 예비 중학생 학교 전환 적응 소그룹",
+        "org": "가상 청소년 교육 프로그램",
+        "dateTime": "2027.01.23 (토) 10:00~12:00 / 전남 서부권 교육공간",
+        "target": "예비 중학생 8~12명",
+        "qual": "청소년상담사 / 집단상담 경험자",
+        "body": "학교 전환에 대한 기대와 걱정을 표현하고 도움 요청을 연습하는 가상 프로그램입니다.",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    }
+]);
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -665,6 +695,35 @@ function mergeRecentCommunityPosts(items) {
         isExample: true
     }));
     recent.push(...decemberPosts);
+    recent.push(...[
+    {
+        "id": "post-demo-20261216-01",
+        "date": "2026.12.16",
+        "category": "현장고민",
+        "title": "겨울철 무기력감과 일상 리듬 점검",
+        "body": "일조량이 줄어드는 시기에 수면과 활동 패턴을 부담 없이 돌아보는 질문을 논의하는 체험용 토론입니다.",
+        "author": "체험용",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261216-02",
+        "date": "2026.12.16",
+        "category": "질의응답",
+        "title": "집단상담 첫 회기 참여 선택권 안내",
+        "body": "비밀보장의 범위와 한계, 활동 참여 선택권을 설명하는 방법을 구상하는 체험용 토론입니다.",
+        "author": "체험용",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261216-03",
+        "date": "2026.12.16",
+        "category": "현장고민",
+        "title": "연말 상담 기록의 개인정보 최소화",
+        "body": "기록 보존 기준과 접근 권한을 점검하는 방법을 논의하는 체험용 토론입니다.",
+        "author": "체험용",
+        "isExample": true
+    }
+]);
     const ids = new Set(recent.map(post => post.id));
     return [...recent, ...items.filter(post => post && !ids.has(post.id))]
         .sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
