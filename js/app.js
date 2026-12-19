@@ -445,6 +445,22 @@ function mergeSeasonalRequests(items) {
         "isExample": true
     }
 ]);
+    seasonal.push(...[
+    {
+        "id": "req-demo-20261219-01",
+        "date": "2026.12.19",
+        "category": "힐링 워크숍·체험",
+        "title": "신년 돌봄 종사자 감정노동 회복 워크숍",
+        "org": "가상 지역 돌봄 교육 프로그램",
+        "dateTime": "2027.01.22 (금) 14:00~16:00 / 광주 지역 교육공간",
+        "target": "돌봄 종사자 20~25명",
+        "qual": "심리상담사 / 직무 스트레스 교육 경험자",
+        "body": "가상 섭외 요청입니다. 감정노동의 신호와 업무 경계, 동료 지지 및 자기돌봄 계획을 다루는 참여형 교육입니다. 실제 모집이 아닙니다.",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    }
+]);
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -702,7 +718,7 @@ function mergeRecentCommunityPosts(items) {
         "category": "현장고민",
         "title": "겨울철 무기력감과 일상 리듬 점검",
         "body": "일조량이 줄어드는 시기에 수면과 활동 패턴을 부담 없이 돌아보는 질문을 논의하는 체험용 토론입니다.",
-        "author": "체험용",
+        "author": "김**",
         "isExample": true
     },
     {
@@ -711,7 +727,7 @@ function mergeRecentCommunityPosts(items) {
         "category": "질의응답",
         "title": "집단상담 첫 회기 참여 선택권 안내",
         "body": "비밀보장의 범위와 한계, 활동 참여 선택권을 설명하는 방법을 구상하는 체험용 토론입니다.",
-        "author": "체험용",
+        "author": "윤**",
         "isExample": true
     },
     {
@@ -720,7 +736,36 @@ function mergeRecentCommunityPosts(items) {
         "category": "현장고민",
         "title": "연말 상담 기록의 개인정보 최소화",
         "body": "기록 보존 기준과 접근 권한을 점검하는 방법을 논의하는 체험용 토론입니다.",
-        "author": "체험용",
+        "author": "박**",
+        "isExample": true
+    }
+]);
+    recent.push(...[
+    {
+        "id": "post-demo-20261219-01",
+        "date": "2026.12.19",
+        "category": "현장고민",
+        "title": "성탄절을 앞둔 내담자의 외로움과 관계 기대 다루기",
+        "body": "가상 사례 토론입니다. 연휴에 대한 기대와 부담을 구분하고 개인에게 의미 있는 연결 방식을 탐색하는 질문을 나누고 싶습니다.",
+        "author": "정**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261219-02",
+        "date": "2026.12.19",
+        "category": "질의응답",
+        "title": "겨울방학 상담실 놀이매체 준비 아이디어",
+        "body": "가상 토론입니다. 초등학생의 선택권을 존중하면서 감정 표현을 돕는 그림과 이야기 활동을 어떻게 구성하면 좋을까요?",
+        "author": "한**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261219-03",
+        "date": "2026.12.19",
+        "category": "현장고민",
+        "title": "새해 상담 목표를 내담자와 함께 조율하기",
+        "body": "가상 토론입니다. 성과 중심 목표보다 내담자가 중요하게 여기는 일상의 변화를 구체화하는 방법을 논의하고 싶습니다.",
+        "author": "서**",
         "isExample": true
     }
 ]);
