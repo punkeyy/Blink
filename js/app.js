@@ -491,6 +491,19 @@ function mergeSeasonalRequests(items) {
         "isExample": true
     }
 ]);
+    seasonal.push({
+    "id": "req-santa-market-20261221",
+    "date": "2026.12.14",
+    "category": "축제·행사",
+    "title": "🎄 SANTA VILLAGE OPEN! 산타가 보낸 아주 특별한 초대장",
+    "org": "산타빌리지",
+    "dateTime": "2026.12.21 (월)~12.24 (목) 15:00~21:00 / 광주 미술관 (동구 예술길 29)",
+    "target": "크리스마스 마켓 방문객",
+    "qual": "별도 자격 제한 없음 (행사 안내)",
+    "fee": "문의 시 협의",
+    "isChristmasMarket": true,
+    "body": "━━ ✦ 𝑺𝑷𝑬𝑪𝑰𝑨𝑳 𝑴𝑨𝑰𝑳 ✦ ━━\n\n🎅🏻 HoHoHo... ONLY FOR YOU!\n\n🎄 SANTA VILLAGE OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올해도 열심히 달려온 당신을 위해\n산타가 특별한 크리스마스 마켓을 준비했어요!\n\n먹고, 만들고, 즐기고,\n세상에 하나뿐인 크리스마스 선물까지!\n\n━━ ✦ 𝑺𝑨𝑵𝑻𝑨 𝑴𝑨𝑹𝑲𝑬𝑻 ✦ ━━\n\n🥂 산타의 웰컴푸드 & 에이드\n🔮 미리 보는 2027 산타사주\n☃️ 나만의 크리스마스 스노우볼\n💌 반짝반짝 슈링클스 키링\n🧩 크리스마스 나노블럭 챌린지\n🎄 2027 트렌드 코리아 특별전시\n\n━━ ✦ 𝑺𝑷𝑬𝑪𝑰𝑨𝑳 𝑬𝑽𝑬𝑵𝑻 ✦ ━━\n⏱️ 산타의 5분 챌린지! ⏱️\n🎁 나노블럭을 5분 안에 완성하면\n산타의 특별한 선물이 팡팡!\n\n올해도 버틴 당신,\n선물 받아 가세요!\n\n📍 날짜 : 12월 21일(월)~24일(목)\n⏰ 시간 : 오후3시~저녁9시\n📌 장소 : 광주 미술관(동구 예술길 29)"
+});
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -501,6 +514,16 @@ function mergeSeasonalRequests(items) {
     return [...seasonal, ...existing].sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')));
 }
 
+function christmasMarketActive(now = Date.now()) {
+    return now < Date.parse('2026-12-25T00:00:00+09:00');
+}
+function orderChristmasMarket(items, pageSize, now = Date.now()) {
+    const market = items.find(item => item.isChristmasMarket);
+    if (!market) return items;
+    const rest = items.filter(item => item.id !== market.id);
+    rest.splice(christmasMarketActive(now) ? 0 : Math.min(pageSize, rest.length), 0, market);
+    return rest;
+}
 function getStoredRequests() {
     const stored = localStorage.getItem('blink_requests_v13');
     if (stored) {
@@ -1511,12 +1534,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (reqCurrentPage < 1) reqCurrentPage = 1;
 
         const start = (reqCurrentPage - 1) * reqPageSize;
-        const pageItems = requestList.slice(start, start + reqPageSize);
+        const pageItems = orderChristmasMarket(requestList, reqPageSize).slice(start, start + reqPageSize);
 
         document.getElementById('totalRequestsCount').innerText = total.toLocaleString();
         document.getElementById('currentReqRange').innerText = total === 0 ? '0' : `${start + 1} - ${Math.min(start + reqPageSize, total)}`;
 
         container.innerHTML = pageItems.map(item => {
+            if (item.isChristmasMarket) {
+                return `
+                <div class="relative overflow-hidden rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex flex-col justify-between cursor-pointer req-item-card" style="background:linear-gradient(145deg,#fffaf0,#f0f7ef);border:2px solid #28633d" data-req-id="${escapeBoardText(item.id)}">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><span style="background:#28633d;color:white;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:bold">${christmasMarketActive() ? '🎄 추천 / 행사 공지' : '행사 종료'}</span><span style="color:#a32332;font-weight:bold;font-size:12px">🎅🏻 SPECIAL MAIL</span></div>
+                        <h3 style="color:#a32332;font-weight:800;font-size:17px">🎄 SANTA VILLAGE OPEN!</h3>
+                        <p style="color:#28633d;font-weight:700;margin:6px 0">산타가 보낸 아주 특별한 초대장</p>
+                        <p class="text-xs text-slate-700 leading-relaxed">웰컴푸드 · 산타사주 · 스노우볼 · 키링 · 나노블럭 · 특별전시</p>
+                        <p style="color:#a32332;font-weight:700;font-size:12px;margin-top:12px">🎁 12.21~12.24 · 15:00~21:00</p>
+                        <p class="text-xs text-slate-700 mt-1">📍 광주 미술관 (동구 예술길 29)</p>
+                    </div>
+                    <div class="pt-3 mt-3 flex justify-between gap-2 text-xs" style="border-top:1px solid #c9b47b"><span>2026.12.14</span><span style="color:#28633d;font-weight:bold">행사 상세 보기 &rarr;</span></div>
+                </div>`;
+            }
             if (item.isSeasonal) {
                 const ended = santaRecruitmentStatus() === '마감완료';
                 return `
@@ -1594,10 +1631,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('reqDetailDateTime').innerText = item.dateTime;
                 document.getElementById('reqDetailTarget').innerText = item.target || "상세 협의";
                 document.getElementById('reqDetailFee').innerText = '문의 시 협의';
-                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isSeasonal && santaRecruitmentStatus() === '마감완료'));
+                document.getElementById('applyForReqBtn')?.classList.toggle('hidden', Boolean(item.isChristmasMarket || (item.isSeasonal && santaRecruitmentStatus() === '마감완료')));
                 if (item.isSeasonal) document.getElementById('reqDetailBadge').className = "inline-block px-3 py-1 rounded-full text-xs font-bold mb-2 bg-green-100 text-green-800";
                 document.getElementById('reqDetailQual').innerText = item.qual || "자격 조건 문의";
-                document.getElementById('reqDetailBody').innerText = item.body;
+                const detailBody = document.getElementById('reqDetailBody');
+                detailBody.innerText = item.body;
+                detailBody.style.color = item.isChristmasMarket ? '#28633d' : '';
+                if (item.isChristmasMarket) document.getElementById('reqDetailBadge').style.backgroundColor = '#f8e5e5';
+                else document.getElementById('reqDetailBadge').style.backgroundColor = '';
                 document.getElementById('requestDetailModal').classList.remove('hidden');
             });
         });
