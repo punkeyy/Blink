@@ -461,6 +461,36 @@ function mergeSeasonalRequests(items) {
         "isExample": true
     }
 ]);
+    seasonal.push(...[
+    {
+        "id": "req-demo-20261220-01",
+        "date": "2026.12.20",
+        "category": "마음 특강·강연",
+        "title": "신년 직장인 마음건강 회복 특강",
+        "org": "가상 직장인 교육 프로그램",
+        "dateTime": "2027.01.26 (화) 14:00~16:00 / 광주 지역 교육공간",
+        "target": "직장인 25~30명",
+        "qual": "심리상담사 / 직무 스트레스 교육 경험자",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 업무 스트레스 신호와 회복 습관을 다루는 참여형 특강",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    },
+    {
+        "id": "req-demo-20261220-02",
+        "date": "2026.12.20",
+        "category": "힐링 워크숍·체험",
+        "title": "겨울방학 부모·자녀 감정 소통 워크숍",
+        "org": "가상 가족 교육 프로그램",
+        "dateTime": "2027.01.30 (토) 10:00~12:00 / 전남 서부권 교육공간",
+        "target": "초등학생과 보호자 10가족 내외",
+        "qual": "가족상담 또는 아동상담 관련 자격 및 집단활동 경험",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 감정 표현과 경청을 연습하는 가족 참여 활동",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    }
+]);
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -766,6 +796,35 @@ function mergeRecentCommunityPosts(items) {
         "title": "새해 상담 목표를 내담자와 함께 조율하기",
         "body": "가상 토론입니다. 성과 중심 목표보다 내담자가 중요하게 여기는 일상의 변화를 구체화하는 방법을 논의하고 싶습니다.",
         "author": "서**",
+        "isExample": true
+    }
+]);
+    recent.push(...[
+    {
+        "id": "post-demo-20261220-01",
+        "date": "2026.12.20",
+        "category": "현장고민",
+        "title": "연말 가족 모임을 앞둔 내담자의 관계 스트레스",
+        "body": "가상 사례 토론입니다. 가족 모임에서의 기대와 개인적 경계를 구분하는 상담 질문을 논의합니다.",
+        "author": "이**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261220-02",
+        "date": "2026.12.20",
+        "category": "현장고민",
+        "title": "겨울철 상담사 소진 예방과 자기돌봄",
+        "body": "체험용 토론입니다. 연말 업무량과 휴식 시간을 점검하고 동료 지지를 활용하는 방법을 나눕니다.",
+        "author": "최**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261220-03",
+        "date": "2026.12.20",
+        "category": "질의응답",
+        "title": "청소년 상담에서 침묵을 다루는 방법",
+        "body": "가상 사례 토론입니다. 침묵을 존중하면서 안전한 표현 선택지를 제안하는 방법을 논의합니다.",
+        "author": "문**",
         "isExample": true
     }
 ]);
