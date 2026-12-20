@@ -495,14 +495,14 @@ function mergeSeasonalRequests(items) {
     "id": "req-santa-market-20261221",
     "date": "2026.12.14",
     "category": "축제·행사",
-    "title": "🎄 SANTA VILLAGE OPEN! 산타가 보낸 아주 특별한 초대장",
-    "org": "산타빌리지",
+    "title": "🎄 SANTA MARKET OPEN! 산타가 보낸 아주 특별한 초대장",
+    "org": "산타 마켓",
     "dateTime": "2026.12.21 (월)~12.24 (목) 15:00~21:00 / 광주 미술관 (동구 예술길 29)",
     "target": "크리스마스 마켓 방문객",
-    "qual": "별도 자격 제한 없음 (행사 안내)",
+    "qual": "심리상담사 / 전문 코치 / 매체치료 및 독서치료 전문가 / 관련 분야 전문가 등",
     "fee": "문의 시 협의",
     "isChristmasMarket": true,
-    "body": "━━ ✦ 𝑺𝑷𝑬𝑪𝑰𝑨𝑳 𝑴𝑨𝑰𝑳 ✦ ━━\n\n🎅🏻 HoHoHo... ONLY FOR YOU!\n\n🎄 SANTA VILLAGE OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올해도 열심히 달려온 당신을 위해\n산타가 특별한 크리스마스 마켓을 준비했어요!\n\n먹고, 만들고, 즐기고,\n세상에 하나뿐인 크리스마스 선물까지!\n\n━━ ✦ 𝑺𝑨𝑵𝑻𝑨 𝑴𝑨𝑹𝑲𝑬𝑻 ✦ ━━\n\n🥂 산타의 웰컴푸드 & 에이드\n🔮 미리 보는 2027 산타사주\n☃️ 나만의 크리스마스 스노우볼\n💌 반짝반짝 슈링클스 키링\n🧩 크리스마스 나노블럭 챌린지\n🎄 2027 트렌드 코리아 특별전시\n\n━━ ✦ 𝑺𝑷𝑬𝑪𝑰𝑨𝑳 𝑬𝑽𝑬𝑵𝑻 ✦ ━━\n⏱️ 산타의 5분 챌린지! ⏱️\n🎁 나노블럭을 5분 안에 완성하면\n산타의 특별한 선물이 팡팡!\n\n올해도 버틴 당신,\n선물 받아 가세요!\n\n📍 날짜 : 12월 21일(월)~24일(목)\n⏰ 시간 : 오후3시~저녁9시\n📌 장소 : 광주 미술관(동구 예술길 29)"
+    "body": "━━ ✦ 𝑺𝑷𝑬𝑪𝑰𝑨𝑳 𝑴𝑨𝑰𝑳 ✦ ━━\n\n🎅🏻 HoHoHo... ONLY FOR YOU!\n\n🎄 SANTA MARKET OPEN!\n산타가 보낸 아주 특별한 초대장\n\n올해도 열심히 달려온 당신을 위해\n산타가 특별한 크리스마스 마켓을 준비했어요!\n\n먹고, 만들고, 즐기고,\n세상에 하나뿐인 크리스마스 선물까지!\n\n━━ ✦ 𝑺𝑨𝑵𝑻𝑨 𝑴𝑨𝑹𝑲𝑬𝑻 ✦ ━━\n\n🥂 산타의 웰컴푸드 & 에이드\n🔮 미리 보는 2027 산타사주\n☃️ 나만의 크리스마스 스노우볼\n💌 반짝반짝 슈링클스 키링\n🧩 크리스마스 나노블럭 챌린지\n🎄 2027 트렌드 코리아 특별전시\n\n━━ ✦ 𝑺𝑷𝑬𝑪𝑰𝑨𝑳 𝑬𝑽𝑬𝑵𝑻 ✦ ━━\n⏱️ 산타의 5분 챌린지! ⏱️\n🎁 나노블럭을 5분 안에 완성하면\n산타의 특별한 선물이 팡팡!\n\n올해도 버틴 당신,\n선물 받아 가세요!\n\n📍 날짜 : 12월 21일(월)~24일(목)\n⏰ 시간 : 오후3시~저녁9시\n📌 장소 : 광주 미술관(동구 예술길 29)"
 });
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
@@ -1545,7 +1545,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="relative overflow-hidden rounded-2xl p-5 shadow-md hover:shadow-lg transition-all flex flex-col justify-between cursor-pointer req-item-card" style="background:linear-gradient(145deg,#fffaf0,#f0f7ef);border:2px solid #28633d" data-req-id="${escapeBoardText(item.id)}">
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><span style="background:#28633d;color:white;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:bold">${christmasMarketActive() ? '🎄 추천 / 행사 공지' : '행사 종료'}</span><span style="color:#a32332;font-weight:bold;font-size:12px">🎅🏻 SPECIAL MAIL</span></div>
-                        <h3 style="color:#a32332;font-weight:800;font-size:17px">🎄 SANTA VILLAGE OPEN!</h3>
+                        <h3 style="color:#a32332;font-weight:800;font-size:17px">🎄 SANTA MARKET OPEN!</h3>
                         <p style="color:#28633d;font-weight:700;margin:6px 0">산타가 보낸 아주 특별한 초대장</p>
                         <p class="text-xs text-slate-700 leading-relaxed">웰컴푸드 · 산타사주 · 스노우볼 · 키링 · 나노블럭 · 특별전시</p>
                         <p style="color:#a32332;font-weight:700;font-size:12px;margin-top:12px">🎁 12.21~12.24 · 15:00~21:00</p>
