@@ -1493,7 +1493,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white animate-pulse">${ddayInfo.text}</span>
                         </div>
                         <h3 class="font-extrabold text-slate-900 group-hover:text-lime-700 transition-colors text-base mb-2">${escapeBoardText(item.title)}</h3>
-                        <p class="text-xs font-bold text-lime-800 mb-3">${escapeBoardText(item.org)}</p>
+                        <p class="text-xs font-bold text-lime-800 mb-3">${escapeBoardText(item.isExample ? String(item.org || '').replace(/^가상\s+/, '') : item.org)}</p>
                     </div>
                     <div class="pt-3 border-t border-lime-200 flex items-center justify-between text-xs">
                         <span class="text-slate-500 font-en">${escapeBoardText(item.date)}</span>
@@ -1507,7 +1507,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div>
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">[${escapeBoardText(item.category)}]</span>
                     <h3 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors text-base my-2 line-clamp-2">${escapeBoardText(item.title)}</h3>
-                    <p class="text-xs font-semibold text-brand-700 mb-3">${escapeBoardText(item.org)}</p>
+                    <p class="text-xs font-semibold text-brand-700 mb-3">${escapeBoardText(item.isExample ? String(item.org || '').replace(/^가상\s+/, '') : item.org)}</p>
                 </div>
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
                     <span class="text-slate-400 font-en">${escapeBoardText(item.date)}</span>
