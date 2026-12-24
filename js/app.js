@@ -592,6 +592,36 @@ function mergeSeasonalRequests(items) {
         "isExample": true
     }
 ]);
+    seasonal.push(...[
+    {
+        "id": "req-demo-20261224-01",
+        "date": "2026.12.24",
+        "category": "마음 특강·강연",
+        "title": "신년 돌봄 종사자 감정노동과 자기돌봄 특강",
+        "org": "가상 돌봄 종사자 교육 프로그램",
+        "dateTime": "2027.02.09 (화) 14:00~16:00 / 광주 지역 교육공간",
+        "target": "돌봄 종사자 20~25명",
+        "qual": "심리상담사 / 전문 코치 / 감정노동 교육 경험자",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 감정노동 신호를 알아차리고 휴식 및 동료 지원 계획을 세우는 교육",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    },
+    {
+        "id": "req-demo-20261224-02",
+        "date": "2026.12.24",
+        "category": "힐링 워크숍·체험",
+        "title": "겨울방학 가족 그림책 소통 워크숍",
+        "org": "가상 가족 독서 교육 프로그램",
+        "dateTime": "2027.02.13 (토) 10:00~12:00 / 전남 지역 교육공간",
+        "target": "초등학생과 보호자 8~10가족",
+        "qual": "독서치료 전문가 / 가족상담 관련 자격 및 집단활동 경험",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 그림책을 읽고 감정 단어와 경청 활동을 연습하는 가족 프로그램",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    }
+]);
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -1021,6 +1051,35 @@ function mergeRecentCommunityPosts(items) {
         "title": "새해를 앞둔 청소년의 진로 불안 다루기",
         "body": "체험용 가상 사례 토론입니다. 성취 압박과 개인의 관심사를 구분하는 상담 활동을 논의합니다.",
         "author": "배**",
+        "isExample": true
+    }
+]);
+    recent.push(...[
+    {
+        "id": "post-demo-20261224-01",
+        "date": "2026.12.24",
+        "category": "현장고민",
+        "title": "성탄절 가족 갈등 이후 감정 정리 돕기",
+        "body": "체험용 가상 사례입니다. 가족 관계에서 느낀 감정과 자신의 경계를 구분하는 질문을 논의합니다.",
+        "author": "김**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261224-02",
+        "date": "2026.12.24",
+        "category": "질의응답",
+        "title": "연말 상담 기록 정리와 비밀보장 점검",
+        "body": "체험용 가상 사례입니다. 기록의 최소화와 보관 원칙을 점검하는 사례 토론입니다.",
+        "author": "박**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261224-03",
+        "date": "2026.12.24",
+        "category": "현장고민",
+        "title": "연휴에도 돌봄을 이어가는 보호자의 소진",
+        "body": "체험용 가상 사례입니다. 휴식 자원과 도움 요청의 어려움을 탐색하는 상담 질문을 나눕니다.",
+        "author": "신**",
         "isExample": true
     }
 ]);
