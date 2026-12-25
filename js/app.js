@@ -622,6 +622,36 @@ function mergeSeasonalRequests(items) {
         "isExample": true
     }
 ]);
+    seasonal.push(...[
+    {
+        "id": "req-demo-20261225-01",
+        "date": "2026.12.25",
+        "category": "마음 특강·강연",
+        "title": "신년 청년층 자기비교와 정서적 회복 특강",
+        "org": "가상 청년 교육 프로그램",
+        "dateTime": "2027.02.16 (화) 14:00~16:00 / 광주 지역 교육공간",
+        "target": "청년 20~25명",
+        "qual": "심리상담사 / 전문 코치 / 청년 대상 교육 경험자",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 사회적 비교에 따른 부담을 이해하고 자신에게 맞는 목표를 설정하는 참여형 교육",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    },
+    {
+        "id": "req-demo-20261225-02",
+        "date": "2026.12.25",
+        "category": "힐링 워크숍·체험",
+        "title": "겨울방학 아동·보호자 감정 카드 소통 워크숍",
+        "org": "가상 가족 교육 프로그램",
+        "dateTime": "2027.02.20 (토) 10:00~12:00 / 전남 지역 교육공간",
+        "target": "초등학생과 보호자 8~10가족",
+        "qual": "아동·가족상담 관련 자격 / 매체치료 전문가 / 집단활동 경험자",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 감정 카드와 경청 활동을 활용하여 가족 간 감정 표현과 소통을 연습하는 프로그램",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    }
+]);
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -1080,6 +1110,35 @@ function mergeRecentCommunityPosts(items) {
         "title": "연휴에도 돌봄을 이어가는 보호자의 소진",
         "body": "체험용 가상 사례입니다. 휴식 자원과 도움 요청의 어려움을 탐색하는 상담 질문을 나눕니다.",
         "author": "신**",
+        "isExample": true
+    }
+]);
+    recent.push(...[
+    {
+        "id": "post-demo-20261225-01",
+        "date": "2026.12.25",
+        "category": "현장고민",
+        "title": "성탄절 이후 일상으로 돌아가는 내담자 돕기",
+        "body": "체험용 가상 사례 토론입니다. 연휴 이후 생활 리듬을 회복하는 작은 목표와 부담을 줄이는 질문을 논의합니다.",
+        "author": "유**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261225-02",
+        "date": "2026.12.25",
+        "category": "질의응답",
+        "title": "연말 상담에서 성취보다 회복을 돌아보는 질문",
+        "body": "체험용 가상 사례 토론입니다. 성과 중심 평가 대신 내담자가 발견한 자원과 변화를 확인하는 질문을 나눕니다.",
+        "author": "장**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261225-03",
+        "date": "2026.12.25",
+        "category": "현장고민",
+        "title": "겨울방학 중 보호자와 청소년의 생활 규칙 갈등",
+        "body": "체험용 가상 사례 토론입니다. 서로의 필요를 확인하고 협의 가능한 생활 규칙을 만드는 상담 접근을 논의합니다.",
+        "author": "권**",
         "isExample": true
     }
 ]);
