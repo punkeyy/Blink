@@ -652,6 +652,36 @@ function mergeSeasonalRequests(items) {
         "isExample": true
     }
 ]);
+    seasonal.push(...[
+    {
+        "id": "req-demo-20261226-01",
+        "date": "2026.12.26",
+        "category": "마음 특강·강연",
+        "title": "신년 중장년 생활 전환과 마음건강 특강",
+        "org": "가상 중장년 교육 프로그램",
+        "dateTime": "2027.02.23 (화) 14:00~16:00 / 광주 지역 교육공간",
+        "target": "중장년 20~25명",
+        "qual": "심리상담사 / 전문 코치 / 성인 교육 경험자",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 생활 변화에 따른 감정 인식과 지지 자원 탐색, 개인별 실천 계획을 다루는 참여형 교육입니다.",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    },
+    {
+        "id": "req-demo-20261226-02",
+        "date": "2026.12.26",
+        "category": "힐링 워크숍·체험",
+        "title": "겨울방학 청소년 감정 일기와 글쓰기 워크숍",
+        "org": "가상 청소년 교육 프로그램",
+        "dateTime": "2027.02.19 (금) 10:00~12:00 / 전남 지역 교육공간",
+        "target": "중학생 12~15명",
+        "qual": "독서치료 전문가 / 청소년 상담 관련 자격 및 집단활동 경험자",
+        "body": "가상 섭외 요청이며 실제 모집이 아닙니다. 감정 단어와 짧은 글쓰기를 활용하며 개인 경험 공개는 자율적으로 선택하는 활동입니다.",
+        "fee": "문의 시 협의",
+        "status": "샘플",
+        "isExample": true
+    }
+]);
     const ids = new Set(seasonal.map(item => item.id));
     const existing = items.filter(item => item && !ids.has(item.id)).map(item => {
         const updated = { ...item, fee: '문의 시 협의' };
@@ -1139,6 +1169,35 @@ function mergeRecentCommunityPosts(items) {
         "title": "겨울방학 중 보호자와 청소년의 생활 규칙 갈등",
         "body": "체험용 가상 사례 토론입니다. 서로의 필요를 확인하고 협의 가능한 생활 규칙을 만드는 상담 접근을 논의합니다.",
         "author": "권**",
+        "isExample": true
+    }
+]);
+    recent.push(...[
+    {
+        "id": "post-demo-20261226-01",
+        "date": "2026.12.26",
+        "category": "현장고민",
+        "title": "연말 상담에서 자기비난을 완화하는 질문",
+        "body": "체험용 가상 사례 토론입니다. 한 해의 어려움과 대처 경험을 함께 돌아보고 평가보다 자기이해에 초점을 맞추는 질문을 논의합니다.",
+        "author": "노**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261226-02",
+        "date": "2026.12.26",
+        "category": "질의응답",
+        "title": "겨울방학 청소년의 수면 리듬과 상담 목표",
+        "body": "체험용 가상 사례 토론입니다. 청소년이 선택할 수 있는 작은 생활 목표와 보호자 협력 방법을 나눕니다.",
+        "author": "허**",
+        "isExample": true
+    },
+    {
+        "id": "post-demo-20261226-03",
+        "date": "2026.12.26",
+        "category": "현장고민",
+        "title": "상담자의 연말 업무 경계와 휴식 계획",
+        "body": "체험용 가상 사례 토론입니다. 업무 연락 시간과 휴식 계획을 정하고 동료 지원을 활용하는 방법을 논의합니다.",
+        "author": "송**",
         "isExample": true
     }
 ]);
